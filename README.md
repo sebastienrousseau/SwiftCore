@@ -10,6 +10,7 @@
   <a href="https://github.com/sebastienrousseau/SwiftCore/actions"><img src="https://img.shields.io/github/actions/workflow/status/sebastienrousseau/SwiftCore/ci.yml?style=for-the-badge&logo=github" alt="Build" height="28" /></a>
   <a href="https://swift.org/package-manager/"><img src="https://img.shields.io/badge/SwiftPM-compatible-fc8d62?style=for-the-badge&logo=swift" alt="SwiftPM" height="28" /></a>
   <a href="https://scorecard.dev/viewer/?uri=github.com/sebastienrousseau/SwiftCore"><img src="https://img.shields.io/ossf-scorecard/github.com/sebastienrousseau/SwiftCore?style=for-the-badge&label=OpenSSF%20Scorecard&logo=openssf" alt="OpenSSF Scorecard" height="28" /></a>
+  <a href="https://www.bestpractices.dev/projects/18112"><img src="https://www.bestpractices.dev/projects/18112/badge" alt="OpenSSF Best Practices" height="28" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0%20OR%20MIT-blue.svg?style=for-the-badge" alt="License: Apache-2.0 OR MIT" height="28" /></a>
   <a href="https://github.com/sebastienrousseau/SwiftCore/blob/main/docs/POLICIES.md"><img src="https://img.shields.io/badge/Swift-6.2%2B-93450a.svg?style=for-the-badge&logo=swift" alt="Swift 6.2+" height="28" /></a>
 </p>
