@@ -90,4 +90,6 @@ public struct SeededRandomNumberGenerator: RandomNumberGenerator, Equatable, Cod
   import Glibc
 #elseif canImport(Musl)
   import Musl
+#elseif canImport(WASILibc)
+  import WASILibc
 #endif

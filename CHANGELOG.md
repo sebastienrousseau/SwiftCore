@@ -9,6 +9,12 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ## [Unreleased]
 
+## [0.0.4] - 2026-12-13
+
+### Fixed
+
+- Import `WASILibc` when available in `SeededRandomNumberGenerator`, `SignalFilter`, and `BackoffSchedule` for WebAssembly (`wasm32-unknown-wasip1`) builds.
+
 ## [0.0.3] - 2026-12-13
 
 ### Added

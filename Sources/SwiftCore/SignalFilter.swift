@@ -7,6 +7,8 @@
   import Glibc
 #elseif canImport(Musl)
   import Musl
+#elseif canImport(WASILibc)
+  import WASILibc
 #endif
 
 /// Exponential low-pass filter for smoothing noisy sensor, pointer, or envelope signals.
