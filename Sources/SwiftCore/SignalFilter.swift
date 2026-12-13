@@ -108,9 +108,11 @@ public struct OneEuroFilter: Equatable, Sendable {
     let smoothedDerivative = dxFilter.process(rawDerivative)
     let cutoff = minCutoff + beta * abs(smoothedDerivative)
     let xAlpha = Self.smoothingFactor(cutoff: cutoff, deltaTime: dt)
-    let prevValue = xFilter.value ?? sample
+    let prevValue = xFilter.value
     xFilter = LowPassFilter(alpha: xAlpha)
-    _ = xFilter.process(prevValue)
+    if let prevValue {
+      _ = xFilter.process(prevValue)
+    }
     return xFilter.process(sample)
   }
 

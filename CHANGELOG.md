@@ -9,6 +9,18 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ## [Unreleased]
 
+## [0.0.5] - 2026-12-13
+
+### Added
+
+- `FixedTimestepLoop` deterministic fixed-timestep accumulator with spiral-of-death clamping and interpolation alpha.
+- `SlidingWindowCounter` exact sliding-window event counter driven by injectable `UTCClock`.
+- WebAssembly (`wasm32-unknown-wasip1`) compile job in CI workflow.
+
+### Fixed
+
+- Removed dead fallback branch in `OneEuroFilter.process` to achieve 100.00% function and line coverage across all `SwiftCore` modules.
+
 ## [0.0.4] - 2026-12-13
 
 ### Fixed
