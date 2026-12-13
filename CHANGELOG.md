@@ -9,6 +9,14 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-13
+
+### Added
+
+- `LRUCache` with array-backed intrusive doubly-linked list, count and cost budgeting, optional TTL expiration via `UTCClock`, and `CacheStats` telemetry.
+- `SignalFilter` suite: `LowPassFilter`, `HighPassFilter`, and adaptive `OneEuroFilter` (Casiez et al., CHI 2012).
+- `RingBuffer` fixed-capacity O(1) circular buffer with `Double.mean()` helper.
+
 ## [0.0.1] - 2026-12-13
 
 ### Added

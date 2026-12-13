@@ -1,0 +1,125 @@
+// SPDX-FileCopyrightText: 2026 Sebastien Rousseau
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+
+#if canImport(Darwin)
+  import Darwin
+#elseif canImport(Glibc)
+  import Glibc
+#elseif canImport(Musl)
+  import Musl
+#endif
+
+/// Exponential low-pass filter for smoothing noisy sensor, pointer, or envelope signals.
+public struct LowPassFilter: Equatable, Sendable {
+  public let alpha: Double
+  public private(set) var value: Double?
+
+  public init(alpha: Double) {
+    self.alpha = min(max(alpha, 0.0), 1.0)
+  }
+
+  /// Creates a low-pass filter from cutoff frequency (Hz) and sampling interval (seconds).
+  public init(cutoffFrequency: Double, deltaTime: Double) {
+    let dt = max(deltaTime, 1e-6)
+    let rc = 1.0 / (2.0 * Double.pi * max(cutoffFrequency, 1e-6))
+    self.alpha = dt / (rc + dt)
+  }
+
+  @discardableResult
+  public mutating func process(_ sample: Double) -> Double {
+    guard sample.isFinite else { return value ?? 0 }
+    guard let current = value else {
+      value = sample
+      return sample
+    }
+    let next = current + alpha * (sample - current)
+    value = next
+    return next
+  }
+
+  public mutating func reset() {
+    value = nil
+  }
+}
+
+/// First-order high-pass filter for removing slow drift or DC offset.
+public struct HighPassFilter: Equatable, Sendable {
+  public let alpha: Double
+  private var lastInput: Double?
+  public private(set) var value: Double = 0
+
+  public init(alpha: Double) {
+    self.alpha = min(max(alpha, 0.0), 1.0)
+  }
+
+  @discardableResult
+  public mutating func process(_ sample: Double) -> Double {
+    guard sample.isFinite else { return value }
+    guard let previousInput = lastInput else {
+      lastInput = sample
+      value = 0
+      return 0
+    }
+    let next = alpha * (value + sample - previousInput)
+    lastInput = sample
+    value = next
+    return next
+  }
+
+  public mutating func reset() {
+    lastInput = nil
+    value = 0
+  }
+}
+
+/// Adaptive One Euro Filter (Casiez et al., CHI 2012):
+/// heavy jitter suppression when movement is slow, minimal lag when movement is fast.
+public struct OneEuroFilter: Equatable, Sendable {
+  public let minCutoff: Double
+  public let beta: Double
+  public let derivativeCutoff: Double
+
+  private var xFilter: LowPassFilter
+  private var dxFilter: LowPassFilter
+  private var lastInput: Double?
+
+  public init(minCutoff: Double = 1.0, beta: Double = 0.007, derivativeCutoff: Double = 1.0) {
+    self.minCutoff = max(minCutoff, 1e-6)
+    self.beta = max(beta, 0.0)
+    self.derivativeCutoff = max(derivativeCutoff, 1e-6)
+    self.xFilter = LowPassFilter(alpha: 1.0)
+    self.dxFilter = LowPassFilter(alpha: 1.0)
+  }
+
+  @discardableResult
+  public mutating func process(_ sample: Double, deltaTime: Double) -> Double {
+    guard sample.isFinite else { return xFilter.value ?? 0 }
+    let dt = max(deltaTime, 1e-6)
+    guard let previous = lastInput else {
+      lastInput = sample
+      return xFilter.process(sample)
+    }
+    let rawDerivative = (sample - previous) / dt
+    lastInput = sample
+    let dAlpha = Self.smoothingFactor(cutoff: derivativeCutoff, deltaTime: dt)
+    dxFilter = LowPassFilter(alpha: dAlpha)
+    let smoothedDerivative = dxFilter.process(rawDerivative)
+    let cutoff = minCutoff + beta * abs(smoothedDerivative)
+    let xAlpha = Self.smoothingFactor(cutoff: cutoff, deltaTime: dt)
+    let prevValue = xFilter.value ?? sample
+    xFilter = LowPassFilter(alpha: xAlpha)
+    _ = xFilter.process(prevValue)
+    return xFilter.process(sample)
+  }
+
+  public mutating func reset() {
+    xFilter.reset()
+    dxFilter.reset()
+    lastInput = nil
+  }
+
+  private static func smoothingFactor(cutoff: Double, deltaTime: Double) -> Double {
+    let r = 2.0 * Double.pi * cutoff * deltaTime
+    return r / (r + 1.0)
+  }
+}
