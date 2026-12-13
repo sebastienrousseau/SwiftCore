@@ -1,0 +1,21 @@
+<!-- SPDX-FileCopyrightText: 2026 Sebastien Rousseau -->
+<!-- SPDX-License-Identifier: Apache-2.0 OR MIT -->
+
+# Changelog
+
+All notable changes to SwiftCore will be documented in this file.
+
+The format is based on Keep a Changelog, and this project adheres to Semantic Versioning.
+
+## [Unreleased]
+
+## [0.0.1] - 2026-12-13
+
+### Added
+
+- `UTCDay`, `UTCClock`, `SystemUTCClock`, `FixedUTCClock`, and `DailyStreak` using branch-free integer civil-date algorithms and SplitMix64 high-avalanche daily seeds.
+- `SeededRandomNumberGenerator` with `Codable` state, domain-separated `fork(domain:)`, unbiased rejection sampling, cached Box-Muller `nextGaussian()`, and `pick(from:)`.
+- `StateDigest` with canonical little-endian FNV-1a, length-prefixed UTF-8/byte sequences, canonicalized `Double` sentinels, and 16-char `hexString`.
+- `ShuffledBag` Fisher-Yates shuffler with anti-repeat refill boundary guard and validated `Codable` `Snapshot` save/restore.
+- `VersionedEnvelope` with FNV-1a checksum verification, typed `EnvelopeError`, and chained forward `SchemaMigration` pipeline.
+- L3 repository standards baseline, 100.00% line and function test coverage, hardened GitHub Actions workflows, OpenSSF Scorecard, and Google ClusterFuzzLite integration.

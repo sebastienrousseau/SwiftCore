@@ -1,0 +1,27 @@
+# SPDX-FileCopyrightText: 2026 Sebastien Rousseau
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+cff-version: 1.2.0
+title: SwiftCore
+message: >-
+  If you use this software in research or development, please cite it using
+  these metadata.
+type: software
+authors:
+  - given-names: Sebastien
+    family-names: Rousseau
+    email: sebastienrousseau@users.noreply.github.com
+repository-code: https://github.com/sebastienrousseau/SwiftCore
+url: https://github.com/sebastienrousseau/SwiftCore
+abstract: >-
+  Zero-dependency, pure-Swift core primitives for deterministic daily clocks,
+  PRNGs, FNV-1a state digests, anti-repeat shuffled bags, and integrity-checked
+  versioned persistence across Apple platforms, Linux, and WebAssembly.
+keywords:
+  - swift
+  - core-library
+  - deterministic
+  - cross-platform
+  - webassembly
+license: Apache-2.0 OR MIT
+version: 0.0.1
+date-released: "2026-12-13"
