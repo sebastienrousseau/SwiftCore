@@ -9,6 +9,14 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-13
+
+### Added
+
+- `TokenBucket` continuous-refill rate limiter driven by injectable `UTCClock`.
+- `BackoffSchedule` exponential retry backoff with `.none`, `.full`, and `.equal` jitter via `SeededRandomNumberGenerator`.
+- `ThrottleGate` (leading-edge) and `DebounceWindow` (trailing-edge) pure-Swift flow control primitives.
+
 ## [0.1.0] - 2026-12-13
 
 ### Added
