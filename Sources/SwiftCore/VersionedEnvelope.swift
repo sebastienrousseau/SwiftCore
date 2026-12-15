@@ -62,6 +62,9 @@ public struct VersionedEnvelope: Codable, Equatable, Sendable {
     guard currentVersion >= 1 else {
       throw EnvelopeError.invalidSchemaVersion(currentVersion)
     }
+    guard hasSafeJSONNestingDepth(data, maxDepth: maxJSONNestingDepth) else {
+      throw EnvelopeError.corruptData
+    }
     guard let envelope = try? JSONDecoder().decode(Self.self, from: data) else {
       throw EnvelopeError.corruptData
     }
@@ -91,10 +94,47 @@ public struct VersionedEnvelope: Codable, Equatable, Sendable {
       version += 1
     }
 
+    guard hasSafeJSONNestingDepth(workingData, maxDepth: maxJSONNestingDepth) else {
+      throw EnvelopeError.corruptData
+    }
     do {
       return try JSONDecoder().decode(type, from: workingData)
     } catch {
       throw EnvelopeError.corruptData
     }
+  }
+
+  /// Maximum permitted JSON container nesting depth before calling `JSONDecoder`.
+  static let maxJSONNestingDepth = 32
+
+  /// Guards against stack-overflow crashes in recursive JSON scanners on malicious input.
+  static func hasSafeJSONNestingDepth(_ data: Data, maxDepth: Int) -> Bool {
+    var depth = 0
+    var inString = false
+    var escaped = false
+    for byte in data {
+      if inString {
+        if escaped {
+          escaped = false
+        } else if byte == 0x5C {  // '\'
+          escaped = true
+        } else if byte == 0x22 {  // '"'
+          inString = false
+        }
+        continue
+      }
+      switch byte {
+      case 0x22:  // '"'
+        inString = true
+      case 0x5B, 0x7B:  // '[' or '{'
+        depth += 1
+        if depth > maxDepth { return false }
+      case 0x5D, 0x7D:  // ']' or '}'
+        if depth > 0 { depth -= 1 }
+      default:
+        break
+      }
+    }
+    return true
   }
 }
