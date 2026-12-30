@@ -5,13 +5,15 @@ import Foundation
 
 /// Pure-Swift leading-edge throttle gate driven by an injectable `UTCClock`.
 ///
-/// Zero `Timer`, GCD, or runloop coupling — works identically on Apple platforms,
+/// Zero `Timer`, GCD, or runloop coupling: it works identically on Apple platforms,
 /// Linux, and WebAssembly.
 public struct ThrottleGate: Sendable {
+  /// Shortest time between two accepted calls, in seconds.
   public let interval: TimeInterval
   private let clock: any UTCClock
   private var lastAllowed: Date?
 
+  /// Creates a gate that measures time with `clock`.
   public init(interval: TimeInterval, clock: any UTCClock = SystemUTCClock()) {
     self.interval = max(0.0, interval)
     self.clock = clock
@@ -40,10 +42,12 @@ public struct ThrottleGate: Sendable {
 
 /// Pure-Swift trailing-edge debounce window driven by an injectable `UTCClock`.
 public struct DebounceWindow: Sendable {
+  /// How long, in seconds, events must stop before the window is quiet.
   public let quietPeriod: TimeInterval
   private let clock: any UTCClock
   private var lastTrigger: Date?
 
+  /// Creates a window that measures time with `clock`.
   public init(quietPeriod: TimeInterval, clock: any UTCClock = SystemUTCClock()) {
     self.quietPeriod = max(0.0, quietPeriod)
     self.clock = clock

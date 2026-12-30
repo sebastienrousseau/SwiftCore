@@ -3,6 +3,7 @@
 
 import Foundation
 import XCTest
+
 @testable import SwiftCore
 
 private final class StepClock: UTCClock, @unchecked Sendable {

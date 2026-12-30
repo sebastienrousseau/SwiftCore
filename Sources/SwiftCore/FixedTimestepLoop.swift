@@ -4,15 +4,22 @@
 /// Deterministic fixed-timestep accumulator with spiral-of-death clamping
 /// and interpolation alpha for smooth rendering across variable refresh rates.
 public struct FixedTimestepLoop: Equatable, Sendable {
+  /// Length of one simulation step, in seconds.
   public let fixedDelta: Double
+  /// Longest frame time accepted, in seconds; anything above it is dropped.
   public let maxFrameDelta: Double
+  /// Frame time not yet consumed by a step, in seconds.
   public private(set) var accumulator: Double = 0
+  /// Simulated time so far, in seconds.
   public private(set) var totalSimulatedTime: Double = 0
+  /// Number of steps run so far.
   public private(set) var totalSteps: UInt64 = 0
 
+  /// Creates a loop with a step of `fixedDelta` and a frame limit of `maxFrameDelta`.
   public init(fixedDelta: Double = 1.0 / 60.0, maxFrameDelta: Double = 0.25) {
     self.fixedDelta = (fixedDelta.isFinite && fixedDelta > 0) ? fixedDelta : 1.0 / 60.0
-    self.maxFrameDelta = (maxFrameDelta.isFinite && maxFrameDelta >= self.fixedDelta) ? maxFrameDelta : self.fixedDelta
+    self.maxFrameDelta =
+      (maxFrameDelta.isFinite && maxFrameDelta >= self.fixedDelta) ? maxFrameDelta : self.fixedDelta
   }
 
   /// Fractional progress into the next simulation step, in `[0, 1)`.

@@ -7,7 +7,25 @@ All notable changes to SwiftCore will be documented in this file.
 
 The format is based on Keep a Changelog, and this project adheres to Semantic Versioning.
 
-## [Unreleased]
+## [0.0.6] - 2026-12-30
+
+### Added
+
+- **Every public symbol is documented**: 91 had no comment. `make docs` builds the DocC reference and fails on a new one without a comment.
+- **One command runs every check**: `make check` compares the public API with the last release, enforces 100% coverage, runs the README's own code in a new package, replays the fuzz corpus and rebuilds the release archive byte for byte. CI runs the same targets, on Swift 6.2 and 6.4.
+- Migration guide, toolchain and packaging policies, issue forms, and a SwiftPM dependency baseline that may only shrink.
+- Releases verify the signed tag before building, and carry an SPDX bill of materials.
+
+### Changed
+
+- **Depend on it with `.upToNextMinor(from:)`**: a stray `v0.2.0` tag, which is the same code as 0.0.4, made `from: "0.0.1"` resolve to it instead of a newer 0.0.x. The README and the migration guide say what to write.
+- Updated the GitHub Actions, including `softprops/action-gh-release` 3.1.1.
+
+### Fixed
+
+- **Deeply nested JSON no longer crashes the envelope decoder**: `VersionedEnvelope.decode` rejects it as corrupt before `JSONDecoder` reads it.
+- CI ran the tests with coverage but never enforced the 100% the README claims; it does now.
+- `actionlint` findings no longer pass unnoticed.
 
 ## [0.0.5] - 2026-12-13
 

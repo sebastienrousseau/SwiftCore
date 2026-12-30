@@ -8,11 +8,13 @@ import Foundation
 /// Tracks event timestamps within the trailing `windowDuration` seconds,
 /// evicting expired events lazily on query or insertion.
 public struct SlidingWindowCounter: Sendable {
+  /// Length of the window, in seconds.
   public let windowDuration: TimeInterval
   private let clock: any UTCClock
   private var timestamps: [TimeInterval] = []
   private var head: Int = 0
 
+  /// Creates an empty counter that measures time with `clock`.
   public init(windowDuration: TimeInterval, clock: any UTCClock = SystemUTCClock()) {
     self.windowDuration = (windowDuration.isFinite && windowDuration > 0) ? windowDuration : 1.0
     self.clock = clock
