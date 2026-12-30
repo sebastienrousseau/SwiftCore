@@ -5,18 +5,26 @@ import Foundation
 
 /// Typed failures emitted by `VersionedEnvelope` during decoding or migration.
 public enum EnvelopeError: Error, Equatable, Sendable {
+  /// The data is not a valid envelope, or its payload cannot be decoded.
   case corruptData
+  /// The payload does not match the checksum stored with it.
   case checksumMismatch(expected: UInt64, actual: UInt64)
+  /// A schema version below 1.
   case invalidSchemaVersion(Int)
+  /// The data was written by a newer schema than this code supports.
   case unsupportedFutureVersion(found: Int, supported: Int)
+  /// No migration was supplied for one step between the stored and current versions.
   case missingMigration(from: Int, to: Int)
 }
 
 /// A single step transforming canonical JSON payload bytes from `fromVersion` to `fromVersion + 1`.
 public struct SchemaMigration: Sendable {
+  /// The schema version this step reads; it writes the next one.
   public let fromVersion: Int
+  /// Rewrites the payload bytes from one version to the next.
   public let transform: @Sendable (Data) throws -> Data
 
+  /// Creates a step from `fromVersion` to the version after it.
   public init(fromVersion: Int, transform: @escaping @Sendable (Data) throws -> Data) {
     self.fromVersion = fromVersion
     self.transform = transform
@@ -28,10 +36,14 @@ public struct SchemaMigration: Sendable {
 /// Stores canonical sorted-key JSON payload bytes along with an FNV-1a checksum so
 /// truncated, corrupted, or tampered saves are detected cleanly instead of failing silently.
 public struct VersionedEnvelope: Codable, Equatable, Sendable {
+  /// The schema version the payload was written with.
   public let schemaVersion: Int
+  /// FNV-1a digest of `payloadData`.
   public let checksum: UInt64
+  /// The payload as JSON with sorted keys.
   public let payloadData: Data
 
+  /// Encodes `payload` and records its version and checksum.
   public init<Payload: Encodable>(schemaVersion: Int, payload: Payload) throws {
     guard schemaVersion >= 1 else {
       throw EnvelopeError.invalidSchemaVersion(schemaVersion)

@@ -23,5 +23,5 @@ keywords:
   - cross-platform
   - webassembly
 license: Apache-2.0 OR MIT
-version: 0.0.1
-date-released: "2026-12-13"
+version: 0.0.6
+date-released: "2026-12-30"

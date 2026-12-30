@@ -33,4 +33,21 @@ final class VersionedEnvelopeDepthTests: XCTestCase {
       )
     )
   }
+
+  func testRejectsMigrationThatNestsTooDeeply() throws {
+    struct Payload: Codable { let value: Int }
+    let nested = String(repeating: "[", count: 40) + String(repeating: "]", count: 40)
+    let migration = SchemaMigration(fromVersion: 1) { _ in Data(nested.utf8) }
+    let saved = try VersionedEnvelope(schemaVersion: 1, payload: Payload(value: 7)).encoded()
+    XCTAssertThrowsError(
+      try VersionedEnvelope.decode(
+        Payload.self,
+        from: saved,
+        currentVersion: 2,
+        migrations: [migration]
+      )
+    ) { error in
+      XCTAssertEqual(error as? EnvelopeError, .corruptData)
+    }
+  }
 }

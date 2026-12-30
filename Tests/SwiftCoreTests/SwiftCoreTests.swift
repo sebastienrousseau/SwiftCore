@@ -3,6 +3,7 @@
 
 import Foundation
 import XCTest
+
 @testable import SwiftCore
 
 final class SwiftCoreTests: XCTestCase {
@@ -167,7 +168,8 @@ final class SwiftCoreTests: XCTestCase {
     var restored = ShuffledBag(items: items, seed: 999)
     XCTAssertTrue(restored.restore(from: snap))
     XCTAssertEqual(restored.remainingCount, 3)
-    XCTAssertFalse(restored.restore(from: .init(remainingIndices: [99], lastIndex: nil, rngState: 0)))
+    XCTAssertFalse(
+      restored.restore(from: .init(remainingIndices: [99], lastIndex: nil, rngState: 0)))
     XCTAssertFalse(restored.restore(from: .init(remainingIndices: [0], lastIndex: 99, rngState: 0)))
 
     var previous = bag.next()!
@@ -185,7 +187,10 @@ final class SwiftCoreTests: XCTestCase {
 
   func testVersionedEnvelopeMigrationsAndIntegrity() throws {
     struct V1: Codable { let name: String }
-    struct V2: Codable, Equatable { let name: String; let count: Int }
+    struct V2: Codable, Equatable {
+      let name: String
+      let count: Int
+    }
 
     XCTAssertThrowsError(try VersionedEnvelope(schemaVersion: 0, payload: V1(name: "a")))
 
@@ -219,7 +224,8 @@ final class SwiftCoreTests: XCTestCase {
     )
     jsonObject["checksum"] = 0
     let tamperedData = try JSONSerialization.data(withJSONObject: jsonObject)
-    XCTAssertThrowsError(try VersionedEnvelope.decode(V1.self, from: tamperedData, currentVersion: 1))
+    XCTAssertThrowsError(
+      try VersionedEnvelope.decode(V1.self, from: tamperedData, currentVersion: 1))
 
     // Invalid currentVersion
     XCTAssertThrowsError(try VersionedEnvelope.decode(V1.self, from: v1Data, currentVersion: 0))
@@ -232,7 +238,8 @@ final class SwiftCoreTests: XCTestCase {
         "payloadData": Data("{}".utf8).base64EncodedString(),
       ]
     )
-    XCTAssertThrowsError(try VersionedEnvelope.decode(V1.self, from: zeroVerJSON, currentVersion: 1))
+    XCTAssertThrowsError(
+      try VersionedEnvelope.decode(V1.self, from: zeroVerJSON, currentVersion: 1))
 
     // Valid envelope & checksum, but incompatible payload type
     let wrongTypeData = try v1Env.encoded()
@@ -242,6 +249,7 @@ final class SwiftCoreTests: XCTestCase {
     )
 
     // Corrupt JSON
-    XCTAssertThrowsError(try VersionedEnvelope.decode(V1.self, from: Data("bad".utf8), currentVersion: 1))
+    XCTAssertThrowsError(
+      try VersionedEnvelope.decode(V1.self, from: Data("bad".utf8), currentVersion: 1))
   }
 }

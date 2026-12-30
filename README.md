@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 OR MIT -->
 
 <p align="center">
-  <img src="docs/assets/logo.svg" alt="SwiftCore logo" width="128" />
+  <img src="https://cloudcdn.pro/swiftcore/v1/logos/swiftcore.svg" alt="SwiftCore logo" width="128" />
 </p>
 
 <h1 align="center">SwiftCore</h1>
@@ -17,6 +17,10 @@
   <a href="https://www.bestpractices.dev/projects/18112"><img src="https://www.bestpractices.dev/projects/18112/badge" alt="OpenSSF Best Practices" height="28" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0%20OR%20MIT-blue.svg?style=for-the-badge" alt="License: Apache-2.0 OR MIT" height="28" /></a>
   <a href="https://github.com/sebastienrousseau/SwiftCore/blob/main/docs/POLICIES.md"><img src="https://img.shields.io/badge/Swift-6.2%2B-93450a.svg?style=for-the-badge&logo=swift" alt="Swift 6.2+" height="28" /></a>
+</p>
+
+<p align="center">
+  <img src="https://cloudcdn.pro/swiftcore/v1/images/demo-0.0.6.gif" alt="Terminal showing the Quick Start program of SwiftCore and its output" width="100%" />
 </p>
 
 ---
@@ -55,13 +59,16 @@
 
 ## Install
 
-### As a SwiftPM library
+### As a Swift package
 
 ```swift
 dependencies: [
-  .package(url: "https://github.com/sebastienrousseau/SwiftCore.git", from: "0.0.1"),
+  .package(url: "https://github.com/sebastienrousseau/SwiftCore.git", .upToNextMinor(from: "0.0.6")),
 ]
 ```
+
+Then add `.product(name: "SwiftCore", package: "SwiftCore")` to your target. In
+Xcode, use **File > Add Package Dependencies** with the same URL.
 
 ---
 
@@ -70,6 +77,14 @@ dependencies: [
 - Swift **6.2** or newer (`swift-tools-version: 6.2`)
 - Apple platforms: iOS 17+, macOS 14+, tvOS 17+, watchOS 10+
 - Linux (`swift:6.2-noble`) and WebAssembly (wasm32)
+
+### Minimum toolchain policy
+
+| Toolchain | Minimum | Tested in CI | Raised by |
+| :--- | :--- | :--- | :--- |
+| Swift | 6.2 (`swift-tools-version`) | 6.2 and 6.4 on Linux, the current Xcode on macOS | A release that says so under **Changed** |
+| Platforms | iOS 17, macOS 14, tvOS 17, watchOS 10, Linux and WebAssembly | macOS and Linux run the tests | A release that says so under **Changed** |
+| Python (checks only) | 3.10 | The runner's own version | Never affects users of the package |
 
 ---
 
@@ -97,14 +112,15 @@ All primitives are deterministic `Sendable` value types producing identical outp
 
 ## The SwiftCore ecosystem
 
-SwiftCore provides the shared pure-Swift foundation consumed across apps and libraries in the portfolio.
+The Swift packages under PumkinRaidApp build on each other and share one
+[implementation plan](https://github.com/sebastienrousseau/PumkinRaidApp/blob/main/docs/IMPLEMENTATION-PLAN.md).
 
 | Component | Purpose | Use case |
 | :--- | :--- | :--- |
-| `SwiftCore` | Pure-Swift shared primitives | Daily clocks, PRNGs, digests, shuffled bags, versioned persistence |
-| `GameEngineLib` | Deterministic game simulation | Fixed-timestep arcade and puzzle games |
-| `PumkinRaidApp` | Multi-platform game client | iOS, macOS, tvOS, and WebAssembly |
-| `WiserOneApp` | macOS menu-bar utility | Daily quote rotation and streak tracking |
+| [SwiftCore](https://github.com/sebastienrousseau/SwiftCore) | Clocks, random generators, digests, versioned storage | Anything that must give the same result twice |
+| [SwiftCoreGames](https://github.com/sebastienrousseau/SwiftCoreGames) | Deterministic game rules without a renderer | Arcade games, replays, simulation servers |
+| [SwiftCoreWave](https://github.com/sebastienrousseau/SwiftCoreWave) | WAV and PCM audio, waveforms, level meters | Players, editors, meters |
+| [PumkinRaidApp](https://github.com/sebastienrousseau/PumkinRaidApp) | The game built on all three | iOS, macOS, tvOS, Linux, browser |
 
 ---
 
@@ -172,43 +188,53 @@ See `Tests/SwiftCoreTests/SwiftCoreTests.swift` for complete tested usage of eve
 ## Development
 
 ```bash
-swift test --enable-code-coverage
 make help
+make check
 ```
 
-Google ClusterFuzzLite (`libFuzzer + ASan`) runs on PRs and daily batches via `.clusterfuzzlite/`.
+`make check` runs what CI runs, including the 100% coverage floor and the API
+comparison with the last release; [DEVELOPMENT.md](DEVELOPMENT.md) says what it
+needs.
 
 ---
 
 ## Security
 
-Commits and release tags are SSH-signed against [`KEYS.asc`](KEYS.asc). All GitHub Actions are pinned to 40-char commit SHAs with `permissions: read-all` and `persist-credentials: false`. OpenSSF Scorecard and ClusterFuzzLite run in CI.
+`VersionedEnvelope` reads files that may have been changed by someone else. It is
+fuzzed, and an input that crashes it is a vulnerability. Report one as
+[`SECURITY.md`](SECURITY.md) says.
 
-Report vulnerabilities according to [`SECURITY.md`](SECURITY.md).
+Commits and tags are signed with the key in [`KEYS.asc`](KEYS.asc);
+[VERIFYING.md](docs/VERIFYING.md) shows how to check them. Each release carries
+checksums, an SPDX bill of materials and build provenance. Actions are pinned to
+commits, and ClusterFuzzLite runs every day.
 
 ---
 
 ## Documentation
 
 - [Architecture](docs/ARCHITECTURE.md)
-- [Policies](docs/POLICIES.md)
-- [Verifying Releases](docs/VERIFYING.md)
-- [Development](DEVELOPMENT.md)
-- [ADRs](docs/adr/)
+- [Migration guide](docs/MIGRATION.md)
+- [Policies](docs/POLICIES.md): toolchain, API, coverage, packaging
+- [Architecture decisions](docs/adr/)
+- [Verifying releases](docs/VERIFYING.md)
+- [Development](DEVELOPMENT.md) and [contributing](CONTRIBUTING.md)
+- [Changelog](CHANGELOG.md)
+- [Implementation plan](docs/IMPLEMENTATION-PLAN.md), shared with PumkinRaidApp
+
+`make docs` builds the API reference with DocC.
 
 ---
 
 ## Stability guarantees
 
-SwiftCore follows Semantic Versioning. Any change to deterministic outputs (daily seed derivation, PRNG sequence, digest output, or envelope wire format) is treated as a breaking change even when API signatures remain identical. See [`docs/POLICIES.md`](docs/POLICIES.md).
+SwiftCore follows Semantic Versioning. Any change to deterministic outputs (daily seed derivation, PRNG sequence, digest output, or envelope wire format) is treated as a breaking change even when API signatures remain identical. A release that breaks the API says so in [MIGRATION.md](docs/MIGRATION.md), and CI compares each change with the last release.
 
 ---
 
 ## License
 
-Dual-licensed under either of:
+Copyright © 2026 <a href="https://sebastienrousseau.com/" rel="author">Sebastien Rousseau</a>. All rights reserved.
 
-- Apache License, Version 2.0 ([`LICENSE-APACHE`](LICENSE-APACHE))
-- MIT license ([`LICENSE-MIT`](LICENSE-MIT))
-
-at your option.
+Licensed under the [Apache License, Version 2.0](LICENSE-APACHE) or the
+[MIT License](LICENSE-MIT), at your option.

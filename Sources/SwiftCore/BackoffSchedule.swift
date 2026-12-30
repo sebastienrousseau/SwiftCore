@@ -5,21 +5,30 @@ import Foundation
 
 /// Jitter strategy for exponential retry backoff (AWS Architecture Blog standard).
 public enum BackoffJitter: Equatable, Sendable {
+  /// Wait exactly the computed delay.
   case none
+  /// Wait a random time between zero and the computed delay.
   case full
+  /// Wait half the computed delay plus a random time up to the other half.
   case equal
 }
 
 /// Deterministic exponential backoff schedule with configurable cap and jitter.
 public struct BackoffSchedule: Sendable {
+  /// Delay before the first retry, in seconds, before jitter.
   public let baseDelay: TimeInterval
+  /// Factor the delay grows by after each attempt.
   public let multiplier: Double
+  /// Longest delay, in seconds, whatever the attempt number.
   public let maxDelay: TimeInterval
+  /// Number of attempts after which the schedule gives no further delay.
   public let maxAttempts: Int
+  /// How each delay is randomised.
   public let jitter: BackoffJitter
 
   private var rng: SeededRandomNumberGenerator
 
+  /// Creates a schedule; out-of-range arguments are clamped to usable values.
   public init(
     baseDelay: TimeInterval = 0.25,
     multiplier: Double = 2.0,

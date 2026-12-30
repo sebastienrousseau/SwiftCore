@@ -7,9 +7,13 @@
 ///    repeats the last element drawn from the previous cycle.
 /// 3. Full mid-cycle persistence via `Snapshot` (`Codable`).
 public struct ShuffledBag<Element: Sendable>: Sendable {
+  /// The saved state of a bag, enough to resume its exact sequence.
   public struct Snapshot: Codable, Equatable, Sendable {
+    /// Indices of the items not yet drawn in this cycle.
     public let remainingIndices: [Int]
+    /// Index of the item drawn last, if any.
     public let lastIndex: Int?
+    /// State of the bag's random generator.
     public let rngState: UInt64
   }
 
@@ -18,6 +22,7 @@ public struct ShuffledBag<Element: Sendable>: Sendable {
   private var lastIndex: Int?
   private var rng: SeededRandomNumberGenerator
 
+  /// Creates a bag that deals every item once per cycle, in an order fixed by `seed`.
   public init(items: [Element], seed: UInt64) {
     self.items = items
     self.rng = SeededRandomNumberGenerator(seed: seed)

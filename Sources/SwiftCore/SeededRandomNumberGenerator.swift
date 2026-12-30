@@ -7,9 +7,11 @@
 /// forking so changing one subsystem (e.g. audio variation) never perturbs another
 /// (e.g. spawn cadence or loot rolls).
 public struct SeededRandomNumberGenerator: RandomNumberGenerator, Equatable, Codable, Sendable {
+  /// The generator's whole state; save it to resume the sequence.
   public private(set) var state: UInt64
   private var cachedGaussian: Double?
 
+  /// Creates a generator whose sequence is fixed by `seed`.
   public init(seed: UInt64) {
     self.state = seed
     self.cachedGaussian = nil

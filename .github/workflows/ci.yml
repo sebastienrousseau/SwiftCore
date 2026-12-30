@@ -1,5 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Sebastien Rousseau
 # SPDX-License-Identifier: Apache-2.0 OR MIT
+#
+# Every step is a Makefile target, so `make check` runs the same thing.
 name: CI
 
 on:
@@ -8,30 +10,87 @@ on:
   pull_request:
   workflow_dispatch:
 
-permissions: read-all
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  test:
-    name: Build and Test (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
+  linux:
+    name: Test (Linux, Swift ${{ matrix.toolchain }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-latest]
+        include:
+          - toolchain: "6.2"
+            image: swift:6.2-noble@sha256:0c3cb5ee1d26d362bed002529027e9eda5389bd67319a2bb0734ede78be6e122
+          - toolchain: "6.4"
+            image: swift:6.4-noble@sha256:bebbd782deedca01bba833c13bc9c59fdedfe021d6ef297d257e2ea316998a64
+    container: ${{ matrix.image }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Toolchain
+        run: swift --version
+      - name: Build and test
+        run: swift test
 
-      - name: Setup Swift (Linux)
-        if: runner.os == 'Linux'
-        uses: swift-actions/setup-swift@7ca6abe6b3b0e8b5421b88be48feee39cbf52c6a
+  macos:
+    name: Test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          swift-version: "6.2"
+          persist-credentials: false
+      - name: Toolchain
+        run: swift --version
+      - name: Release build
+        run: swift build -c release
+      - name: Tests and coverage gate
+        run: make coverage
 
-      - name: Run Tests with Coverage
-        run: swift test --enable-code-coverage
+  contract:
+    name: API, documentation, install and fuzz corpus
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Swift format lint
+        run: make lint
+      - name: API breakage check against the last release
+        run: make api
+      - name: API documentation (DocC, warnings as errors)
+        run: make docs
+      - name: README install snippet
+        run: make install-check
+      - name: Fuzz corpus replay
+        run: make fuzz-replay
+      - name: Reproducible release archive
+        run: make reproducible
+
+  devcontainer:
+    name: Development container
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Start the devcontainer and build in it
+        run: Scripts/check-devcontainer.sh
 
   wasm-build:
     name: Build (wasm32-unknown-wasip1)

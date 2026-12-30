@@ -4,12 +4,16 @@
 /// Zero-allocation, deterministic 64-bit FNV-1a digest builder for cross-platform
 /// replay verification, persistence integrity checks, and cache keying.
 public struct StateDigest: Sendable, Equatable, Hashable {
+  /// The standard 64-bit FNV-1a starting value.
   public static let offsetBasis: UInt64 = 0xCBF2_9CE4_8422_2325
+  /// The standard 64-bit FNV-1a multiplier.
   public static let prime: UInt64 = 0x0000_0100_0000_01B3
 
   @usableFromInline var _value: UInt64
+  /// The digest of everything appended so far.
   public var value: UInt64 { _value }
 
+  /// Creates an empty digest that starts from `offsetBasis`.
   public init(offsetBasis: UInt64 = StateDigest.offsetBasis) {
     self._value = offsetBasis
   }

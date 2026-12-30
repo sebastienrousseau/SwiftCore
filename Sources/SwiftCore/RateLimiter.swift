@@ -8,13 +8,16 @@ import Foundation
 /// Suitable for API throttling, analytics batching, and notification rate caps
 /// across Apple platforms, Linux, and WebAssembly without timers or runloops.
 public struct TokenBucket: Sendable {
+  /// Largest number of tokens the bucket holds.
   public let capacity: Double
+  /// Tokens added each second.
   public let refillRatePerSecond: Double
 
   private let clock: any UTCClock
   private var tokens: Double
   private var lastRefill: Date
 
+  /// Creates a full bucket that refills by the time `clock` reports.
   public init(
     capacity: Double,
     refillRatePerSecond: Double,

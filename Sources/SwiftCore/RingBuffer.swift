@@ -5,19 +5,24 @@
 ///
 /// Ideal for rolling frame-time telemetry, audio sample windows, and recent-history logs.
 public struct RingBuffer<Element: Sendable>: Sendable {
+  /// Number of elements the buffer can hold.
   public let capacity: Int
+  /// Number of elements held now.
   public private(set) var count = 0
 
   private var storage: [Element?]
   private var head = 0
 
+  /// Creates an empty buffer that holds up to `capacity` elements.
   public init(capacity: Int) {
     let cap = max(1, capacity)
     self.capacity = cap
     self.storage = [Element?](repeating: nil, count: cap)
   }
 
+  /// Whether the buffer holds no elements.
   public var isEmpty: Bool { count == 0 }
+  /// Whether adding an element will overwrite the oldest one.
   public var isFull: Bool { count == capacity }
 
   /// Most recently pushed element, or `nil` when empty.

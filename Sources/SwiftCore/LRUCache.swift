@@ -5,16 +5,22 @@ import Foundation
 
 /// Cache hit/miss/eviction telemetry snapshot.
 public struct CacheStats: Equatable, Sendable {
+  /// Lookups that found a live entry.
   public internal(set) var hits = 0
+  /// Lookups that found nothing.
   public internal(set) var misses = 0
+  /// Entries removed to stay within the limits.
   public internal(set) var evictions = 0
+  /// Entries removed because their time to live had passed.
   public internal(set) var expirations = 0
 
+  /// Hits as a share of all lookups, from 0 to 1; 0 before the first lookup.
   public var hitRate: Double {
     let total = hits + misses
     return total == 0 ? 0 : Double(hits) / Double(total)
   }
 
+  /// Sets every counter back to zero.
   public mutating func reset() {
     hits = 0
     misses = 0
@@ -37,9 +43,13 @@ public struct LRUCache<Key: Hashable & Sendable, Value: Sendable>: Sendable {
     var next: Int?
   }
 
+  /// Largest number of entries kept.
   public let maxEntries: Int
+  /// Largest total cost kept.
   public let maxCost: Int
+  /// Sum of the costs of the entries held now.
   public private(set) var totalCost = 0
+  /// Counters of hits, misses, evictions and expirations.
   public private(set) var stats = CacheStats()
 
   private let clock: any UTCClock
@@ -49,6 +59,7 @@ public struct LRUCache<Key: Hashable & Sendable, Value: Sendable>: Sendable {
   private var head: Int?
   private var tail: Int?
 
+  /// Creates an empty cache with the given limits.
   public init(
     maxEntries: Int = 128,
     maxCost: Int = Int.max,
@@ -101,7 +112,8 @@ public struct LRUCache<Key: Hashable & Sendable, Value: Sendable>: Sendable {
       totalCost += clampedCost
       moveToFront(existingIdx)
     } else {
-      let node = Node(key: key, value: value, cost: clampedCost, expiresAt: expiry, prev: nil, next: head)
+      let node = Node(
+        key: key, value: value, cost: clampedCost, expiresAt: expiry, prev: nil, next: head)
       let idx: Int
       if let reused = freeList.popLast() {
         idx = reused
@@ -197,7 +209,7 @@ public struct LRUCache<Key: Hashable & Sendable, Value: Sendable>: Sendable {
   }
 
   private mutating func evictIfNeeded() {
-    while let victim = tail, (indexByKey.count > maxEntries || totalCost > maxCost) {
+    while let victim = tail, indexByKey.count > maxEntries || totalCost > maxCost {
       removeNode(at: victim)
       stats.evictions += 1
     }

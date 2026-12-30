@@ -104,10 +104,12 @@ public struct UTCDay: RawRepresentable, Comparable, Hashable, Codable, Sendable,
     UTCDay(rawValue: rawValue + n)
   }
 
+  /// Whether `year` is a leap year in the Gregorian calendar.
   public static func isLeapYear(_ year: Int) -> Bool {
     (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0)
   }
 
+  /// Number of days in `month` (1 to 12) of `year`.
   public static func daysInMonth(_ month: Int, year: Int) -> Int {
     switch month {
     case 1, 3, 5, 7, 8, 10, 12: 31
@@ -120,33 +122,43 @@ public struct UTCDay: RawRepresentable, Comparable, Hashable, Codable, Sendable,
 
 /// Injectable UTC clock for deterministic testing of midnight rollovers and streaks.
 public protocol UTCClock: Sendable {
+  /// The current instant.
   func now() -> Date
 }
 
 extension UTCClock {
+  /// The UTC day that contains the current instant.
   public var today: UTCDay { UTCDay(date: now()) }
 }
 
 /// Live system clock.
 public struct SystemUTCClock: UTCClock {
+  /// Creates a clock that reads the system time.
   public init() {}
   public func now() -> Date { Date() }
 }
 
 /// Fixed clock for deterministic tests and previews.
 public struct FixedUTCClock: UTCClock {
+  /// The instant this clock always reports.
   public let date: Date
+  /// Creates a clock stopped at `date`.
   public init(date: Date) { self.date = date }
   public func now() -> Date { date }
 }
 
 /// Reusable, idempotent daily streak and best-score tracker.
 public struct DailyStreak: Equatable, Codable, Sendable {
+  /// The most recent day recorded as completed, if any.
   public private(set) var lastCompletedDay: UTCDay?
+  /// Number of consecutive days completed up to `lastCompletedDay`.
   public private(set) var currentStreak: Int
+  /// The longest run of consecutive days so far.
   public private(set) var longestStreak: Int
+  /// The highest score recorded.
   public private(set) var bestScore: Int
 
+  /// Restores a streak from saved values, or starts an empty one.
   public init(
     lastCompletedDay: UTCDay? = nil,
     currentStreak: Int = 0,

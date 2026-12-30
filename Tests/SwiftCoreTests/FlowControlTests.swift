@@ -3,6 +3,7 @@
 
 import Foundation
 import XCTest
+
 @testable import SwiftCore
 
 private final class TestClock: UTCClock, @unchecked Sendable {
@@ -35,7 +36,8 @@ final class FlowControlTests: XCTestCase {
   }
 
   func testBackoffScheduleNoneFullEqualAndExhaustion() {
-    var none = BackoffSchedule(baseDelay: 1, multiplier: 2, maxDelay: 5, maxAttempts: 4, jitter: .none)
+    var none = BackoffSchedule(
+      baseDelay: 1, multiplier: 2, maxDelay: 5, maxAttempts: 4, jitter: .none)
     XCTAssertNil(none.delay(forAttempt: -1))
     XCTAssertEqual(none.delay(forAttempt: 0), 1)
     XCTAssertEqual(none.delay(forAttempt: 1), 2)
@@ -47,7 +49,8 @@ final class FlowControlTests: XCTestCase {
     let f0 = full.delay(forAttempt: 0)!
     XCTAssertTrue(0 <= f0 && f0 <= 1)
 
-    var equal = BackoffSchedule(baseDelay: 2, maxDelay: 10, maxAttempts: 3, jitter: .equal, seed: 42)
+    var equal = BackoffSchedule(
+      baseDelay: 2, maxDelay: 10, maxAttempts: 3, jitter: .equal, seed: 42)
     let e0 = equal.delay(forAttempt: 0)!
     XCTAssertTrue(1 <= e0 && e0 <= 2)
   }
