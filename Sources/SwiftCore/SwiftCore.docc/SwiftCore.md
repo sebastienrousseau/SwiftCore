@@ -49,3 +49,8 @@ use them for secrets, passwords or signatures.
 - ``LowPassFilter``
 - ``HighPassFilter``
 - ``OneEuroFilter``
+
+### Text
+
+- ``ScalarCursor``
+- ``TranslationCatalog``
